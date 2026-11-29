@@ -1,3 +1,5 @@
+using Nodus.Infrastructure.Documents.Readers;
+
 namespace Nodus.Infrastructure;
 
 public static class DependencyInjection
