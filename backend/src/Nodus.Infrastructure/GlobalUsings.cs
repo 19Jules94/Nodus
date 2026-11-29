@@ -5,4 +5,3 @@ global using UglyToad.PdfPig;
 global using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 global using Microsoft.Extensions.Configuration;
 global using Microsoft.Extensions.DependencyInjection;
-global using Nodus.Infrastructure.Persistence;
