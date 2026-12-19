@@ -1,10 +1,4 @@
-﻿using System.Text;
-using Moq;
-using Nodus.Application.Interfaces;
-using Nodus.Application.Services;
-using Nodus.Domain.Entities;
-
-namespace Nodus.Application.Tests;
+﻿namespace Nodus.Tests.Application;
 
 public class DocumentTest
 {

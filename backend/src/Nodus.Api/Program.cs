@@ -1,11 +1,13 @@
 using Nodus.Application;
 using Nodus.Infrastructure;
+using Nodus.Rag;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Dependency Injection
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices();
+builder.Services.AddRagServices();
 
 // Controllers
 builder.Services.AddControllers();
