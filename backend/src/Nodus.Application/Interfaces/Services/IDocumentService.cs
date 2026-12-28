@@ -2,5 +2,5 @@ namespace Nodus.Application.Interfaces.Services;
 
 public interface IDocumentService
 {
-    public DocumentDTO GetDocument(Stream streamDocument,string pathDocument);
+    public Task<DocumentDTO> GetDocument(Stream streamDocument,string pathDocument);
 }

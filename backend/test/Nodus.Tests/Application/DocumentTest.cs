@@ -1,4 +1,7 @@
-﻿namespace Nodus.Tests.Application;
+﻿using Nodus.Application.Interfaces.Repositories;
+using Nodus.Rag.Interfaces;
+
+namespace Nodus.Tests.Application;
 
 public class DocumentTest
 {
@@ -6,8 +9,14 @@ public class DocumentTest
     public void GetDocument_WhenStreamIsNull_ThrowsArgumentNullException()
     {
         // Arrange
-        var mockReader = new Mock<IDocumentReader>();
-        var service = new DocumentService(mockReader.Object);
+        var documentReaderMock = new Mock<IDocumentReader>();
+        var ingestionServiceMock = new Mock<IDocumentIngestionService>();
+        var ragRepositoryMock = new Mock<IRagRepository>();
+
+        var service = new DocumentService(
+            documentReaderMock.Object,
+            ingestionServiceMock.Object,
+            ragRepositoryMock.Object);
 
         // Act
         Action act = () => service.GetDocument(null!, string.Empty);
@@ -17,10 +26,12 @@ public class DocumentTest
     }
 
     [Fact]
-    public void GetDocument_WhenStreamIsValid_ReturnsDocumentDTO()
+    public async Task GetDocument_WhenStreamIsValid_ReturnsDocumentDTO()
     {
         // Arrange
-        var mockReader = new Mock<IDocumentReader>();
+        var documentReaderMock = new Mock<IDocumentReader>();
+        var ingestionServiceMock = new Mock<IDocumentIngestionService>();
+        var ragRepositoryMock = new Mock<IRagRepository>();
 
         var document = new Document
         {
@@ -28,20 +39,25 @@ public class DocumentTest
             Content = "Hola Nodus desde un documento creado con Moq"
         };
 
-        mockReader
+        documentReaderMock
             .Setup(x => x.GetDocumentContent(It.IsAny<Stream>()))
             .Returns(document);
 
-        var service = new DocumentService(mockReader.Object);
+        var service = new DocumentService(
+            documentReaderMock.Object,
+            ingestionServiceMock.Object,
+            ragRepositoryMock.Object);
+
         var bytes = Encoding.UTF8.GetBytes("%PDF-1.7");
         using var stream = new MemoryStream(bytes);
 
         // Act
-        var documentDto = service.GetDocument(stream, "sample.pdf");
+        var documentDto = await service.GetDocument(stream, "sample.pdf");
 
         // Assert
         Assert.Equal(1, documentDto.NumberPages);
-        Assert.Equal("Hola Nodus desde un documento creado con Moq",
+        Assert.Equal(
+            "Hola Nodus desde un documento creado con Moq",
             documentDto.ContentDocument);
         Assert.Equal("sample.pdf", documentDto.PathDocument);
     }
@@ -50,17 +66,22 @@ public class DocumentTest
     public void GetDocument_WhenFileIsNotPdf_ThrowsInvalidDataException()
     {
         // Arrange
-        var mockReader = new Mock<IDocumentReader>();
-        var service = new DocumentService(mockReader.Object);
+        var documentReaderMock = new Mock<IDocumentReader>();
+        var ingestionServiceMock = new Mock<IDocumentIngestionService>();
+        var ragRepositoryMock = new Mock<IRagRepository>();
+
+        var service = new DocumentService(
+            documentReaderMock.Object,
+            ingestionServiceMock.Object,
+            ragRepositoryMock.Object);
+
         var bytes = Encoding.UTF8.GetBytes("Hola Nodus");
-        
         using var stream = new MemoryStream(bytes);
-      
+
         // Act
         Action act = () => service.GetDocument(stream, "archivo.txt");
 
         // Assert
         Assert.Throws<Exception>(act);
-        
     }
 }
