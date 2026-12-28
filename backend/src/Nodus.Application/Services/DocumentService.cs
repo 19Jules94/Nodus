@@ -1,15 +1,23 @@
+using Nodus.Application.Interfaces.Repositories;
+using Nodus.Rag.Interfaces;
+
 namespace Nodus.Application.Services;
 
 public class DocumentService : IDocumentService
 {
     private IDocumentReader _documentReader;
+    private IDocumentIngestionService _ingestionService;
+    private IRagRepository _ragRepository;
 
-    public DocumentService(IDocumentReader documentReader)
+    public DocumentService(IDocumentReader documentReader, IDocumentIngestionService ingestionService,
+        IRagRepository ragRepository)
     {
         _documentReader = documentReader;
+        _ingestionService = ingestionService;
+        _ragRepository = ragRepository;
     }
 
-    public DocumentDTO GetDocument(Stream streamDocument, string pathDocument)
+    public async Task<DocumentDTO> GetDocument(Stream streamDocument, string pathDocument)
     {
         if (streamDocument == null)
         {
@@ -20,15 +28,17 @@ public class DocumentService : IDocumentService
 
         if (!extensionFile.Equals(FileTypes.Pdf.ToString(), StringComparison.OrdinalIgnoreCase))
         {
-            throw new Exception("The file doesn't a pdf file");
+            throw new InvalidDataException("The file is not a PDF file.");
         }
 
-        Document documentContent = _documentReader.GetDocumentContent(streamDocument);
+        Document doc = _documentReader.GetDocumentContent(streamDocument);
+        var chunks = await _ingestionService.CreateChunk(doc.IdDocument, doc.Content);
+        await _ragRepository.AddAsync(chunks);
         return new DocumentDTO()
         {
             PathDocument = pathDocument,
-            NumberPages = documentContent.NumberPages,
-            ContentDocument = documentContent.Content,
+            NumberPages = doc.NumberPages,
+            ContentDocument = doc.Content,
         };
     }
 

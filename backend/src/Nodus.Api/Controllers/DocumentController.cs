@@ -13,11 +13,11 @@ public class DocumentController :ControllerBase
 
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
-    public ActionResult GetTextDocument(IFormFile file)
+    public async Task<IActionResult> GetTextDocument(IFormFile file)
     {
         using Stream stream = file.OpenReadStream();
        
-        var result =  _documentService.GetDocument(stream, pathDocument: file.FileName);
+        var result =  await _documentService.GetDocument(stream, pathDocument: file.FileName);
 
         return Ok(result);
     }

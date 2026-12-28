@@ -15,6 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Nodus.Application\Nodus.Application.csproj" />
       <ProjectReference Include="..\Nodus.Domain\Nodus.Domain.csproj" />
     </ItemGroup>
 
