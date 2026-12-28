@@ -6,7 +6,7 @@ namespace Nodus.Tests.Application;
 public class DocumentTest
 {
     [Fact]
-    public void GetDocument_WhenStreamIsNull_ThrowsArgumentNullException()
+    public async Task GetDocument_WhenStreamIsNull_ThrowsArgumentNullException()
     {
         // Arrange
         var documentReaderMock = new Mock<IDocumentReader>();
@@ -19,10 +19,12 @@ public class DocumentTest
             ragRepositoryMock.Object);
 
         // Act
-        Action act = () => service.GetDocument(null!, string.Empty);
-
+        await Assert.ThrowsAsync<ArgumentNullException>(()=> service.GetDocument(null!, string.Empty));
+  
         // Assert
-        Assert.Throws<ArgumentNullException>(act);
+        documentReaderMock.Verify(
+            x => x.GetDocumentContent(It.IsAny<Stream>()),
+            Times.Never);
     }
 
     [Fact]
@@ -63,7 +65,7 @@ public class DocumentTest
     }
 
     [Fact]
-    public void GetDocument_WhenFileIsNotPdf_ThrowsInvalidDataException()
+    public async Task GetDocument_WhenFileIsNotPdf_ThrowsInvalidDataException()
     {
         // Arrange
         var documentReaderMock = new Mock<IDocumentReader>();
@@ -79,9 +81,11 @@ public class DocumentTest
         using var stream = new MemoryStream(bytes);
 
         // Act
-        Action act = () => service.GetDocument(stream, "archivo.txt");
+        await Assert.ThrowsAsync<InvalidDataException>(()=> service.GetDocument(stream, "archivo.txt"));
 
         // Assert
-        Assert.Throws<Exception>(act);
+        documentReaderMock.Verify(
+            x => x.GetDocumentContent(It.IsAny<Stream>()),
+            Times.Never);
     }
 }

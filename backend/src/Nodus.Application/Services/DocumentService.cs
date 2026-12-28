@@ -19,28 +19,28 @@ public class DocumentService : IDocumentService
 
     public async Task<DocumentDTO> GetDocument(Stream streamDocument, string pathDocument)
     {
-             if (streamDocument == null)
-             {
-                 throw new ArgumentNullException(nameof(streamDocument));
-             }
-     
-             string extensionFile = checkHeaderFiler(streamDocument);
-     
-             if (!extensionFile.Equals(FileTypes.Pdf.ToString(), StringComparison.OrdinalIgnoreCase))
-             {
-                 throw new Exception("The file doesn't a pdf file");
-             }
-     
-             Document doc = _documentReader.GetDocumentContent(streamDocument);
-             var chunks = await _ingestionService.CreateChunk(doc.IdDocument, doc.Content);
-             await _ragRepository.AddAsync(chunks);
-             return new DocumentDTO()
-             {
-                 PathDocument = pathDocument,
-                 NumberPages = doc.NumberPages,
-                 ContentDocument = doc.Content,
-             };
-         }
+        if (streamDocument == null)
+        {
+            throw new ArgumentNullException(nameof(streamDocument));
+        }
+
+        string extensionFile = checkHeaderFiler(streamDocument);
+
+        if (!extensionFile.Equals(FileTypes.Pdf.ToString(), StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("The file is not a PDF file.");
+        }
+
+        Document doc = _documentReader.GetDocumentContent(streamDocument);
+        var chunks = await _ingestionService.CreateChunk(doc.IdDocument, doc.Content);
+        await _ragRepository.AddAsync(chunks);
+        return new DocumentDTO()
+        {
+            PathDocument = pathDocument,
+            NumberPages = doc.NumberPages,
+            ContentDocument = doc.Content,
+        };
+    }
 
     private string checkHeaderFiler(Stream stream)
     {
